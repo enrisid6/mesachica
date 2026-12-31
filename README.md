@@ -55,3 +55,9 @@ Aplicar `supabase/scheduling.sql` una vez después del esquema editorial. La tar
 En Redacción, un editor o administrador abre una nota nueva o un borrador, elige **Programar publicación**, completa el horario y confirma. En **Publicaciones → Programadas** puede editarla, reprogramarla, publicarla de inmediato o devolverla a borrador. Un redactor conserva la lectura de sus propias notas programadas. Solo quien puede publicar puede cambiar el contenido aprobado.
 
 La portada y los informes habilitados se vuelven accesibles al publicarse la nota. Para comprobar las reglas, ejecutar `supabase/tests/permissions.sql` en una sesión de pruebas, que revierte todos los datos temporales. Las conversiones horarias se prueban con `node --test tests/scheduling.test.mjs`.
+
+## Fuentes consultadas
+
+En Redacción, debajo del texto, **Agregar fuente** permite incluir una referencia escrita, un enlace o ambos. Las flechas cambian el orden. **Quitar** elimina una fila al guardar. Las fuentes se muestran al final de la nota publicada, antes del informe PDF y los comentarios. En una nota sin referencias se omite el apartado. Incluir únicamente datos aptos para publicación.
+
+Aplicar `supabase/article_sources.sql` antes del despliegue del editor. La lista ordenada se guarda en `articles.sources` y hereda los permisos, la programación y el control de ediciones simultáneas. Ejecutar `node --test tests/sources.test.mjs` para comprobar enlaces y referencias. La prueba de base en `supabase/tests/permissions.sql` también comprueba la visibilidad después de la publicación automática.

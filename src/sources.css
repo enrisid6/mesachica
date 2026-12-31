@@ -1,0 +1,39 @@
+.sources-editor {
+  min-width: 0;
+  margin: 22px 0;
+  padding: 18px;
+  border: 1px solid #bcb7ad;
+}
+.sources-editor legend {font-weight: 700; padding: 0 8px}
+.sources-editor p {font-size: 13px; line-height: 1.55; color: #57544c; margin: 0 0 14px}
+.sources-editor .outline {align-items: center}
+.source-entry {border-top: 1px solid #c6c0b5; padding: 10px 0 5px; margin: 0 0 12px}
+.source-tools {display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px}
+.source-tools span {margin-right: auto; color: #983426}
+.source-tools button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: transparent; border: 1px solid transparent; min-height: 36px; min-width: 36px; font-size: 12px;
+}
+.source-tools button:not(:disabled):hover {border-color: #aaa69b}
+.source-tools button:last-child, .source-entry small {color: #9a3025}
+.editor .source-entry label {margin-bottom: 10px}
+.editor .source-entry input[aria-invalid="true"] {border-color: #9a3025}
+.article-body {min-width: 0}
+.article-sources {
+  border-top: 1px solid #aaa69b; margin-top: 38px; padding-top: 24px;
+  font: 15px/1.6 'DM Sans', sans-serif; overflow-wrap: anywhere;
+}
+.article-body .article-sources h2 {
+  margin: 0 0 16px; color: #282923; font: 400 21px/1.4 'Libre Baskerville', Georgia, serif;
+}
+.article-sources ol {padding-left: 1.5em; margin: 0}
+.article-sources li {padding: 7px 0 7px 6px; white-space: pre-line}
+.article-sources li::marker {color: #a23628; font-weight: 700}
+.article-sources a {color: #923526; text-decoration: underline; text-underline-offset: 3px}
+.article-sources a:hover {color: #242420}
+.source-domain {display: block; font-size: 12px; color: #605b53; margin-top: 2px}
+@media (max-width: 540px) {
+  .sources-editor {padding: 12px}
+  .source-tools button {min-height: 42px}
+  .editor .source-entry input,.editor .source-entry textarea {font-size: 16px}
+}
