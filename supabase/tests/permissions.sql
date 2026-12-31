@@ -27,6 +27,21 @@ do $$ begin
  perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000003','aal','aal2','session_id',current_setting('fixture.sid3'))::text,true);
 end $$;
 insert into public.articles(id,title,section,body) values('20000000-0000-0000-0000-000000000001','TEST writer','Ideas','Persistencia de prueba');
+-- References inherit the article permissions. Exercise validation, edits and ordering.
+do $$begin
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and sources='[]'::jsonb) then raise exception 'FAIL default sources'; end if;
+ begin
+   update public.articles set sources='[{"title":"Enlace inválido","url":"data:text/plain,test"}]' where id='20000000-0000-0000-0000-000000000001';
+   raise exception 'FAIL invalid source URL';
+ exception when check_violation then null; end;
+ begin
+   update public.articles set sources='[{"title":"","url":""}]' where id='20000000-0000-0000-0000-000000000001';
+   raise exception 'FAIL empty source';
+ exception when check_violation then null; end;
+end$$;
+update public.articles set sources='[{"title":"Prueba","url":""}]' where id='20000000-0000-0000-0000-000000000001';
+update public.articles set sources='[]' where id='20000000-0000-0000-0000-000000000001';
+update public.articles set sources='[{"title":"Libro, p. 12","url":""},{"title":"Informe","url":"https://example.org/informe?ed=1#p2"}]' where id='20000000-0000-0000-0000-000000000001';
 do $$begin
  begin insert into public.articles(title,section,body,status) values('UNAUTHORIZED','Ideas','x','published');raise exception 'FAIL writer published';exception when insufficient_privilege then null;end;
  begin update public.editors set role='admin' where user_id=auth.uid();if found then raise exception 'FAIL role escalation';end if;exception when insufficient_privilege then null;end;
@@ -120,6 +135,7 @@ end$$;
 set local role anon;
 do $$begin
  if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='published') then raise exception 'FAIL missing publication'; end if;
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and sources->0->>'title'='Libro, p. 12' and sources->1->>'url'='https://example.org/informe?ed=1#p2') then raise exception 'FAIL published sources'; end if;
 end$$;
 set local role authenticated;
 do $$ begin
@@ -170,5 +186,5 @@ update public.editors set role='editor' where user_id='10000000-0000-0000-0000-0
 do $$begin
  if not exists(select 1 from public.editors where user_id='10000000-0000-0000-0000-000000000003' and role='editor') then raise exception 'FAIL admin role management';end if;
 end$$;
-select 'PASS: schedule, cancel, change time, past date denial, writer restrictions, private until due, automatic publication once, single factor denial, self enrollment, missing session denial, writer draft, publish denial, role escalation denial, categories denial, outsider denial, editor publish, immutable owner, public visibility, writer published edit denial, unpublish, admin roles' as verification;
+select 'PASS: source validation, editing and publication, schedule, cancel, change time, past date denial, writer restrictions, private until due, automatic publication once, single factor denial, self enrollment, missing session denial, writer draft, publish denial, role escalation denial, categories denial, outsider denial, editor publish, immutable owner, public visibility, writer published edit denial, unpublish, admin roles' as verification;
 rollback;
