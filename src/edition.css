@@ -1,0 +1,21 @@
+.brand-kicker,.brand-sub,.nav-right,.image-stamp,.lead-image-footer,
+.statement-top,.statement-bottom,.footer-bottom>span {text-transform:uppercase}
+.intro>div,.manifest,.statement-top>span,.statement-bottom>span {min-width:0}
+.statement-top>span:last-child,.statement-bottom>span:last-child {text-align:right}
+.statement-top>span:last-child {flex-shrink:0}
+.intro h1,.statement>p,.manifest p,.section-head h2 {text-wrap:balance}
+@media(max-width:1120px) {
+  .microbar {letter-spacing:1px;gap:12px}
+  .brand {max-width:53%}
+  .brand-sub {letter-spacing:3px}
+}
+@media(max-width:750px) {
+  .brand {max-width:66%}
+  .brand-sub {letter-spacing:1.5px}
+  .intro h1 {font-size:clamp(32px,9vw,67px);letter-spacing:-.055em}
+  .statement-top,.statement-bottom {line-height:1.6}
+}
+@media(max-width:450px) {
+  .brand-kicker,.brand-sub {letter-spacing:1px}
+  .footer-first p {margin:0}
+}

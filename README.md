@@ -61,3 +61,9 @@ La portada y los informes habilitados se vuelven accesibles al publicarse la not
 En Redacción, debajo del texto, **Agregar fuente** permite incluir una referencia escrita, un enlace o ambos. Las flechas cambian el orden. **Quitar** elimina una fila al guardar. Las fuentes se muestran al final de la nota publicada, antes del informe PDF y los comentarios. En una nota sin referencias se omite el apartado. Incluir únicamente datos aptos para publicación.
 
 Aplicar `supabase/article_sources.sql` antes del despliegue del editor. La lista ordenada se guarda en `articles.sources` y hereda los permisos, la programación y el control de ediciones simultáneas. Ejecutar `node --test tests/sources.test.mjs` para comprobar enlaces y referencias. La prueba de base en `supabase/tests/permissions.sql` también comprueba la visibilidad después de la publicación automática.
+
+## Rotación de frases
+
+Cada bloque de texto editorial tiene diez variantes en `src/editorialCopy.js`. Al cargar el documento se elige una versión por bloque. La navegación, los cambios de sección y el refresco automático de las noticias conservan la selección. Cada grupo mantiene juntos sus textos relacionados, como el título y la bajada.
+
+El navegador guarda únicamente el orden de las variantes bajo `lmc.editions.v1`. Si el almacenamiento local falla, se usa el de la pestaña. Si ambos están bloqueados, la selección es aleatoria sin memoria entre recargas. Ejecutar `node --test tests/editionCycle.test.js` para comprobar los ciclos.
