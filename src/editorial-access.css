@@ -1,0 +1,7 @@
+.studio .lmc-factor{max-width:36rem;margin:3rem auto;display:grid;gap:1.25rem;line-height:1.55}
+.studio .lmc-factor h1{font-size:clamp(1.8rem,5vw,2.65rem);line-height:1.1;margin:0}
+.lmc-factor form,.lmc-factor label{display:grid;gap:.8rem}
+.lmc-factor input{width:100%;font:600 1.5rem monospace;letter-spacing:.35em;padding:.8rem;border:1px solid #777;background:white;color:#171717}
+.lmc-factor-qr{width:min(100%,240px);margin:auto;background:#fff;padding:12px}
+.lmc-factor [role=alert]{color:#992120}
+.lmc-factor .studio-buttons{display:flex;gap:.7rem;flex-wrap:wrap}

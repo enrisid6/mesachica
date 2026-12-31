@@ -16,7 +16,7 @@ Para probar RLS: ejecutar `supabase/tests/permissions.sql` con una conexión adm
 
 ## Acceso
 
-Ingresar desde la cabecera o `/#redaccion`. Los usuarios necesitan una cuenta de Supabase Auth y una fila en `editors`. El primer administrador se configura desde una conexión administrativa; el panel permite agregar integrantes por UUID y cambiar roles. La creación/invitación de cuentas y recuperación de contraseña se administran en Supabase Auth.
+Ingresar desde la cabecera o `/#redaccion`. Los usuarios necesitan una cuenta de Supabase Auth con el correo confirmado, una fila en `editors`, una sesión vigente y segundo factor TOTP verificado. El primer administrador se configura desde una conexión administrativa; el panel permite agregar integrantes por UUID y cambiar roles. La creación/invitación de cuentas y recuperación de contraseña se administran en Supabase Auth.
 
 | Rol | Acceso |
 | --- | --- |
@@ -32,7 +32,7 @@ Los redactores no pueden modificar notas ya publicadas ni leer borradores ajenos
 
 El panel incluye archivo con búsqueda y filtro, borradores, publicación y despublicación explícita, categorías, firmas y biografías, portadas, créditos y descripción alternativa. Guardar comprueba la fila devuelta por la base y detecta ediciones concurrentes mediante `updated_at`. Las notas tienen enlaces `/#nota/UUID`.
 
-Las portadas se almacenan en el bucket público `editorial`: no subir documentos privados. JPG, PNG, WebP y AVIF hasta 5 MB. Cada carga genera una ruta nueva; no sobrescribe archivos anteriores. La galería permite copiar enlaces y eliminar archivos sin referencias. Postgres bloquea la eliminación de una imagen utilizada por cualquier nota.
+Las nuevas portadas se almacenan en `portadas`, privado. La referencia se resuelve con la sesión del visitante y queda disponible al publicar una nota que la utiliza. Las fotos de perfil y las imágenes antiguas de `editorial` son públicas. Las URL externas conservan los permisos del proveedor original. JPG, PNG, WebP y AVIF hasta 5 MB. Cada carga genera una ruta nueva; no sobrescribe archivos anteriores. La galería permite copiar enlaces y eliminar archivos sin referencias. Postgres bloquea la eliminación de una imagen utilizada por cualquier nota.
 
 ## Vercel
 
@@ -40,6 +40,10 @@ Proyecto principal: `mesachica` (`prj_fZeRovxu4xOBahv7ief6zARaxNsg`). Dominio: h
 
 Variables de producción, preview y desarrollo: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (acepta clave publicable moderna). No hace falta un servidor propio. La integración Git despliega los cambios de la rama principal.
 
-## Pendientes de operación
+## Seguridad de la redacción
 
-Asignar la cuenta real del director como primer administrador. Desactivar registro público en Supabase Auth, configurar URL del sitio y redirecciones de correo y revisar política de contraseña/SMTP antes de invitar al equipo. El control editorial rechaza cuentas sin membresía aunque exista registro público. No hay notas reales todavía.
+El esquema actual incluye `supabase/security/editorial.sql`. Se aplica después de las migraciones editoriales, comentarios e informes. El dominio de Supabase en las políticas de portadas debe coincidir con el del cliente y con la política de contenido en Vercel. En un proyecto nuevo, adaptar los tres antes del despliegue.
+
+Cada integrante ingresa por Redacción y vincula su propio autenticador. El QR equivale a una credencial privada. No compartirlo ni almacenarlo en el repositorio. Los lectores conservan su acceso a los comentarios. Para recuperar un dispositivo perdido, el responsable del proyecto debe verificar la identidad de la persona por otro canal, cerrar las sesiones comprometidas y gestionar el restablecimiento del factor en Supabase Auth. El equipo debe volver a vincularlo inmediatamente tras el restablecimiento.
+
+Los cambios de notas, roles, autores, categorías y moderación quedan registrados en `private.editorial_events`. Revisar por separado los eventos de acceso en Supabase Auth. Mantener MFA en las cuentas de administración de GitHub, Vercel, Supabase y correo.
