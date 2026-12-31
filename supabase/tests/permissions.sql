@@ -44,6 +44,89 @@ do $$ begin
  perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
  perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000002','aal','aal2','session_id',current_setting('fixture.sid2'))::text,true);
 end $$;
+-- The writer owns this fixture. Only an editor or admin can schedule it.
+do $$ begin
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+ perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000003','aal','aal2','session_id',current_setting('fixture.sid3'))::text,true);
+end $$;
+do $$begin
+ begin
+  update public.articles set status='scheduled',scheduled_at=now()+interval '1 day' where id='20000000-0000-0000-0000-000000000001';
+  if found then raise exception 'FAIL writer scheduled'; end if;
+ exception when insufficient_privilege then null; end;
+ if has_function_privilege(current_user,'private.publish_scheduled_articles()','execute') then
+   raise exception 'FAIL web role can run cron function';
+ end if;
+end$$;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+ perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000002','aal','aal2','session_id',current_setting('fixture.sid2'))::text,true);
+end $$;
+do $$begin
+ begin
+  update public.articles set status='scheduled',scheduled_at=now()-interval '1 minute' where id='20000000-0000-0000-0000-000000000001';
+  raise exception 'FAIL past date';
+ exception when invalid_parameter_value then null; end;
+end$$;
+update public.articles set status='scheduled',scheduled_at=now()+interval '1 day' where id='20000000-0000-0000-0000-000000000001';
+do $$begin
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='scheduled' and published_at is null) then raise exception 'FAIL scheduling'; end if;
+end$$;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+ perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000003','aal','aal2','session_id',current_setting('fixture.sid3'))::text,true);
+end $$;
+do $$begin
+ update public.articles set title='Unexpected change' where id='20000000-0000-0000-0000-000000000001';
+ if found then raise exception 'FAIL edited scheduled note'; end if;
+end$$;
+set local role anon;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','',true);
+ perform set_config('request.jwt.claims','{}',true);
+end $$;
+do $$begin
+ if exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001') then raise exception 'FAIL early visibility'; end if;
+end$$;
+reset role;
+do $$begin
+ perform private.publish_scheduled_articles();
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='scheduled') then raise exception 'FAIL published early'; end if;
+end$$;
+set local role authenticated;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+ perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000002','aal','aal2','session_id',current_setting('fixture.sid2'))::text,true);
+end $$;
+update public.articles set status='draft' where id='20000000-0000-0000-0000-000000000001';
+do $$begin
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='draft' and scheduled_at is null) then raise exception 'FAIL cancel'; end if;
+end$$;
+update public.articles set status='scheduled', scheduled_at=now()+interval '1 day' where id='20000000-0000-0000-0000-000000000001';
+update public.articles set scheduled_at=clock_timestamp()+interval '250 milliseconds' where id='20000000-0000-0000-0000-000000000001';
+reset role;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','',true);
+ perform set_config('request.jwt.claims','{}',true);
+end $$;
+do $$declare expected timestamptz; begin
+ select scheduled_at into expected from public.articles where id='20000000-0000-0000-0000-000000000001';
+ perform pg_sleep(0.3);
+ perform private.publish_scheduled_articles();
+ perform private.publish_scheduled_articles();
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='published' and scheduled_at is null and published_at=expected) then raise exception 'FAIL timed publication'; end if;
+ if (select count(*) from private.editorial_events where resource_id='20000000-0000-0000-0000-000000000001'::text and previous_state='scheduled' and next_state='published')<>1 then raise exception 'FAIL published twice'; end if;
+end$$;
+set local role anon;
+do $$begin
+ if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='published') then raise exception 'FAIL missing publication'; end if;
+end$$;
+set local role authenticated;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+ perform set_config('request.jwt.claims',json_build_object('sub','10000000-0000-0000-0000-000000000002','aal','aal2','session_id',current_setting('fixture.sid2'))::text,true);
+end $$;
+update public.articles set status='draft' where id='20000000-0000-0000-0000-000000000001';
 update public.articles set title='TEST edited',status='published' where id='20000000-0000-0000-0000-000000000001';
 do $$begin
  if not exists(select 1 from public.articles where id='20000000-0000-0000-0000-000000000001' and status='published' and published_at is not null) then raise exception 'FAIL editor publishing';end if;
@@ -87,5 +170,5 @@ update public.editors set role='editor' where user_id='10000000-0000-0000-0000-0
 do $$begin
  if not exists(select 1 from public.editors where user_id='10000000-0000-0000-0000-000000000003' and role='editor') then raise exception 'FAIL admin role management';end if;
 end$$;
-select 'PASS: single factor denial, self enrollment, missing session denial, writer draft, publish denial, role escalation denial, categories denial, outsider denial, editor publish, immutable owner, public visibility, writer published edit denial, unpublish, admin roles' as verification;
+select 'PASS: schedule, cancel, change time, past date denial, writer restrictions, private until due, automatic publication once, single factor denial, self enrollment, missing session denial, writer draft, publish denial, role escalation denial, categories denial, outsider denial, editor publish, immutable owner, public visibility, writer published edit denial, unpublish, admin roles' as verification;
 rollback;

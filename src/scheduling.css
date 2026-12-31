@@ -1,0 +1,15 @@
+.publication-time{border-block:1px solid #b7b0a4;margin:22px 0}
+.schedule-toggle{width:100%;padding:17px 0;display:flex;gap:10px;align-items:center;font:700 14px 'DM Sans',sans-serif;color:#292823;background:transparent;border:0}
+.schedule-toggle svg,.schedule-toggle span{color:#a23628}
+.schedule-toggle span{margin-left:auto;font-size:20px;line-height:1}
+.editor .publication-time label{font-size:12px;max-width:380px;margin:4px 0 10px}
+.editor .publication-time input{min-width:0;box-sizing:border-box;font-size:16px}
+#publication-details{padding-bottom:17px}
+#publication-details p{font-size:13px;margin:5px 0;line-height:1.5}
+#publication-details .schedule-error{color:#9b2b1c}
+.editor-actions,.schedule-controls{display:flex;flex-wrap:wrap;gap:10px}
+.schedule-controls{align-items:center;justify-content:flex-end}
+.entry .schedule-date{font-weight:700;color:#963727;margin-top:9px}
+.studio .admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.studio .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-controls{justify-content:flex-start}}
+@media(max-width:540px){.editor-actions button{width:100%;justify-content:center}.publication-time{min-width:0}}

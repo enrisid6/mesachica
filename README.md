@@ -47,3 +47,11 @@ El esquema actual incluye `supabase/security/editorial.sql`. Se aplica después 
 Cada integrante ingresa por Redacción y vincula su propio autenticador. El QR equivale a una credencial privada. No compartirlo ni almacenarlo en el repositorio. Los lectores conservan su acceso a los comentarios. Para recuperar un dispositivo perdido, el responsable del proyecto debe verificar la identidad de la persona por otro canal, cerrar las sesiones comprometidas y gestionar el restablecimiento del factor en Supabase Auth. El equipo debe volver a vincularlo inmediatamente tras el restablecimiento.
 
 Los cambios de notas, roles, autores, categorías y moderación quedan registrados en `private.editorial_events`. Revisar por separado los eventos de acceso en Supabase Auth. Mantener MFA en las cuentas de administración de GitHub, Vercel, Supabase y correo.
+
+## Programar una publicación
+
+Aplicar `supabase/scheduling.sql` una vez después del esquema editorial. La tarea `lmc-publicar-notas` de Supabase Cron revisa cada minuto las notas pendientes y publica las vencidas, incluso después de una interrupción. El campo `scheduled_at` guarda un instante con zona horaria. La interfaz siempre muestra la hora de Buenos Aires.
+
+En Redacción, un editor o administrador abre una nota nueva o un borrador, elige **Programar publicación**, completa el horario y confirma. En **Publicaciones → Programadas** puede editarla, reprogramarla, publicarla de inmediato o devolverla a borrador. Un redactor conserva la lectura de sus propias notas programadas. Solo quien puede publicar puede cambiar el contenido aprobado.
+
+La portada y los informes habilitados se vuelven accesibles al publicarse la nota. Para comprobar las reglas, ejecutar `supabase/tests/permissions.sql` en una sesión de pruebas, que revierte todos los datos temporales. Las conversiones horarias se prueban con `node --test tests/scheduling.test.mjs`.
